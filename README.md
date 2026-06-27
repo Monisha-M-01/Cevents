@@ -2,6 +2,8 @@
 
 A premium, highly interactive React Single Page Application (SPA) for browsing, filtering, and bookmarking 12,000+ campus events at RVCE.
 
+🌐 **Live Demo**: [cevents-two.vercel.app](https://cevents-two.vercel.app/)
+
 ---
 
 ## 🚀 How to Run the Project Locally
