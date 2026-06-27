@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IEEE RVCE Events — Discover Tomorrow's events today.</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    /* VARIABLES & CORE DESIGN TOKENS */
+    :root {
+      --bg-color: #0a0a0f;
+      --panel-bg: rgba(10, 10, 18, 0.6);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6c63ff;
+      --accent-glow: rgba(108, 99, 255, 0.4);
+      --font-sans: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      /* Theme Presets */
+      --nebula-color-1: rgba(108, 99, 255, 0.35); /* Soft Purple */
+      --nebula-color-2: rgba(147, 51, 234, 0.35); /* Deep Violet */
+      --nebula-color-3: rgba(59, 130, 246, 0.25);  /* Cool Blue */
+      --nebula-color-4: rgba(236, 72, 153, 0.20);  /* Faint Indigo */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-color);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* BACKGROUND ELEMENT (FIXED CONTAINER) */
+    .space-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-color);
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* NEBULA BLOBS (Radial Glows) */
+    .nebula-blobs {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.5s ease;
+    }
+
+    .nebula {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      transform-origin: center;
+    }
+
+    @keyframes drift-1 {
+      0% { transform: translate(-20%, -20%) scale(1); }
+      50% { transform: translate(30%, 20%) scale(1.2); }
+      100% { transform: translate(-20%, -20%) scale(1); }
+    }
+    @keyframes drift-2 {
+      0% { transform: translate(20%, 30%) scale(1.1); }
+      50% { transform: translate(-20%, -20%) scale(0.9); }
+      100% { transform: translate(20%, 30%) scale(1.1); }
+    }
+    @keyframes drift-3 {
+      0% { transform: translate(30%, -20%) scale(0.9); }
+      50% { transform: translate(-10%, 20%) scale(1.15); }
+      100% { transform: translate(30%, -20%) scale(0.9); }
+    }
+    @keyframes drift-4 {
+      0% { transform: translate(-25%, 25%) scale(1.2); }
+      50% { transform: translate(15%, -15%) scale(0.85); }
+      100% { transform: translate(-25%, 25%) scale(1.2); }
+    }
+
+    .nebula-1 {
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, var(--nebula-color-1) 0%, rgba(0, 0, 0, 0) 70%);
+      top: -15%;
+      left: -15%;
+      animation: drift-1 45s infinite ease-in-out;
+    }
+
+    .nebula-2 {
+      width: 70vw;
+      height: 70vw;
+      background: radial-gradient(circle, var(--nebula-color-2) 0%, rgba(0, 0, 0, 0) 70%);
+      bottom: -25%;
+      right: -15%;
+      animation: drift-2 55s infinite ease-in-out;
+    }
+
+    .nebula-3 {
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, var(--nebula-color-3) 0%, rgba(0, 0, 0, 0) 70%);
+      top: 25%;
+      right: 10%;
+      animation: drift-3 50s infinite ease-in-out;
+    }
+
+    .nebula-4 {
+      width: 65vw;
+      height: 65vw;
+      background: radial-gradient(circle, var(--nebula-color-4) 0%, rgba(0, 0, 0, 0) 70%);
+      bottom: 10%;
+      left: 15%;
+      animation: drift-4 65s infinite ease-in-out;
+    }
+
+    /* STARS LAYER */
+    .stars-layer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 3;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background-color: #fff;
+      pointer-events: none;
+      transform-origin: center;
+      opacity: 0;
+    }
+
+    .star-purple {
+      background-color: #8b5cf6;
+      box-shadow: 0 0 8px #8b5cf6, 0 0 16px rgba(139, 92, 246, 0.4);
+    }
+    .star-white {
+      background-color: #ffffff;
+      box-shadow: 0 0 6px #ffffff, 0 0 12px rgba(255, 255, 255, 0.4);
+    }
+    .star-blue {
+      background-color: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.4);
+    }
+
+    @keyframes twinkle-slow {
+      0%, 100% { opacity: 0.05; transform: scale(0.8) translate3d(0,0,0); }
+      50% { opacity: 0.85; transform: scale(1.15) translate3d(0,0,0); }
+    }
+    @keyframes twinkle-mid {
+      0%, 100% { opacity: 0.15; transform: scale(0.85) translate3d(0,0,0); }
+      50% { opacity: 0.95; transform: scale(1.2) translate3d(0,0,0); }
+    }
+    @keyframes twinkle-fast {
+      0%, 100% { opacity: 0.25; transform: scale(0.9) translate3d(0,0,0); }
+      50% { opacity: 1; transform: scale(1.3) translate3d(0,0,0); }
+    }
+
+    .twinkle-slow { animation: twinkle-slow infinite ease-in-out; }
+    .twinkle-mid { animation: twinkle-mid infinite ease-in-out; }
+    .twinkle-fast { animation: twinkle-fast infinite ease-in-out; }
+
+    .noise-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(rgba(0,0,0,0) 40%, rgba(0,0,0,0.4)), url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.012'/%3E%3C/svg%3E");
+      z-index: 4;
+    }
+
+    /* SCROLLABLE CONTENT WRAPPER */
+    .content-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      z-index: 10;
+      scroll-behavior: smooth;
+    }
+
+    /* NAVBAR CONTAINER */
+    .navbar {
+      width: 90%;
+      max-width: 1200px;
+      margin: 1.5rem auto 0 auto;
+      background: rgba(10, 10, 18, 0.45);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 99px;
+      padding: 0.75rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 1.5rem;
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text-main);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-nav-action {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 0.5rem 1.25rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .btn-nav-action:hover {
+      box-shadow: 0 0 15px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-studio-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+
+    .btn-studio-toggle:hover {
+      color: #fff;
+    }
+
+    /* HERO SECTION (LUMEN THEME) */
+    .hero-container {
+      min-height: calc(100vh - 80px);
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8rem 2rem 4rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Floating Drifting Cards in Hero */
+    .floating-capsule {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+    }
+
+    .floating-left {
+      top: 30%;
+      left: 10%;
+      animation: float-slow-1 8s infinite ease-in-out;
+      color: #38bdf8;
+    }
+
+    .floating-right {
+      top: 40%;
+      right: 10%;
+      animation: float-slow-2 10s infinite ease-in-out;
+      color: #ec4899;
+    }
+
+    @keyframes float-slow-1 {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(8deg); }
+    }
+    @keyframes float-slow-2 {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(18px) rotate(-10deg); }
+    }
+
+    .hero-badge-pill {
+      background: rgba(108, 99, 255, 0.08);
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      border-radius: 99px;
+      padding: 0.35rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #c084fc;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .badge-pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: #c084fc;
+      border-radius: 50%;
+      animation: badge-pulse 1.8s infinite;
+    }
+
+    @keyframes badge-pulse {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(192, 132, 252, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(192, 132, 252, 0); }
+      100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(192, 132, 252, 0); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 5.5vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 1.5rem;
+      max-width: 900px;
+    }
+
+    .hero-title-gradient {
+      background: linear-gradient(135deg, #a78bfa 10%, #ec4899 50%, #3b82f6 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 1.25vw, 1.25rem);
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin-bottom: 3rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .btn-hero-primary {
+      background: #fff;
+      color: #05050a;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.85rem 2rem;
+      border-radius: 99px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 10px 25px rgba(255, 255, 255, 0.1);
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-hero-primary:hover {
+      background: #e2e8f0;
+      box-shadow: 0 15px 30px rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.85rem 2rem;
+      border-radius: 99px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* MAIN EVENTS SECTION */
+    .events-section {
+      width: 90%;
+      max-width: 1200px;
+      margin: 0 auto 8rem auto;
+      padding-top: 4rem;
+      scroll-margin-top: 100px;
+    }
+
+    /* EVENTS HEADING - REQUESTED EXACT MATCH */
+    .events-heading-container {
+      margin-bottom: 3rem;
+      text-align: left;
+    }
+
+    .events-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .events-heading {
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .events-heading span {
+      background: linear-gradient(135deg, #c084fc, #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* FILTER BAR */
+    .filter-controls-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input-wrap {
+      width: 100%;
+      position: relative;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .search-input-wrap svg {
+      color: var(--text-muted);
+      width: 16px;
+      height: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      padding: 0.85rem 1rem;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .filter-dropdowns-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .filter-select {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: border-color 0.2s;
+    }
+
+    .filter-select:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-select option {
+      background-color: #0d0d14;
+      color: #fff;
+    }
+
+    .btn-toggle-filter {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .btn-toggle-filter:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .btn-toggle-filter.active {
+      background: rgba(108, 99, 255, 0.1);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    /* STATS SUMMARY BAR */
+    .stats-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      background: rgba(255, 255, 255, 0.01);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+      align-items: center;
+    }
+
+    .btn-clear-filters {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      transition: text-shadow 0.2s;
+    }
+
+    .btn-clear-filters:hover {
+      text-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* EVENTS GRID */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .events-error {
+      grid-column: 1 / -1;
+      background: rgba(239, 68, 68, 0.05);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 12px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+
+    .events-empty {
+      grid-column: 1 / -1;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 3.5rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* GLASSMORPHIC EVENT CARD */
+    .event-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .event-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 15px 35px rgba(108, 99, 255, 0.15);
+    }
+
+    .event-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.06), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .event-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Cancelled Event Styling */
+    .event-card.cancelled {
+      opacity: 0.6;
+    }
+
+    .event-card.cancelled::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(0, 0, 0, 0),
+        rgba(0, 0, 0, 0) 10px,
+        rgba(239, 68, 68, 0.03) 10px,
+        rgba(239, 68, 68, 0.03) 20px
+      );
+      pointer-events: none;
+    }
+
+    .card-badge-cancelled {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .card-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-club-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+      margin-top: 0.25rem;
+    }
+
+    .card-meta-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .card-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-meta-line svg {
+      width: 13px;
+      height: 13px;
+      stroke: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .card-description {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 7.65rem;
+    }
+
+    .card-capacity-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .capacity-text-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .capacity-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .capacity-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #e879f9);
+      border-radius: 99px;
+    }
+
+    .capacity-fill.almost-full {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      padding-top: 1rem;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      max-height: 24px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .tag-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      padding: 0.15rem 0.35rem;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .btn-card-register {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-card-register:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-bookmark {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem;
+      border-radius: 50%;
+      color: var(--text-muted);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-bookmark:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--accent);
+    }
+
+    .bookmark-icon {
+      width: 18px;
+      height: 18px;
+      transition: fill 0.2s, stroke 0.2s, transform 0.2s;
+    }
+
+    .bookmark-icon:hover {
+      transform: scale(1.15);
+    }
+
+    .bookmark-icon.active {
+      color: var(--accent);
+      filter: drop-shadow(0 0 4px var(--accent-glow));
+    }
+
+    /* PAGINATION */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+
+    .page-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .page-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* FLOATING STUDIO CONTROL PANEL */
+    .control-panel {
+      display: none !important;
+    }
+    #btnToggleUI {
+      display: none !important;
+    }
+
+    .panel-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .slider-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .slider-input {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      outline: none;
+    }
+
+    .slider-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text-main);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: transform 0.1s, background 0.3s;
+    }
+
+    .slider-input::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      background: var(--accent);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+
+    .theme-chip {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .theme-chip.active {
+      background: rgba(108, 99, 255, 0.12);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* DETAILS MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 1000;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 1200px;
+      height: 100%;
+      min-height: 100vh;
+      background: rgba(10, 10, 15, 0.95);
+      border-left: 1px solid var(--panel-border);
+      border-right: 1px solid var(--panel-border);
+      border-top: none;
+      border-bottom: none;
+      border-radius: 0;
+      padding: 3rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+      transform: translateY(30px);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0);
+    }
+
+    .tbd-info-banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .btn-close-modal {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .btn-close-modal:hover {
+      color: #fff;
+    }
+
+    .modal-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .modal-social-links {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .social-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .social-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-action {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.8rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 15px var(--accent-glow);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-action:hover {
+      background: #7c75ff;
+      transform: translateY(-1px);
+    }
+
+    .btn-action-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+      color: #fff;
+    }
+
+    .btn-action-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* TOAST ALERT */
+    .toast-notif {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translate(-50%, 50px);
+      background: rgba(108, 99, 255, 0.15);
+      border: 1px solid var(--accent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      box-shadow: 0 10px 30px rgba(108, 99, 255, 0.2);
+      z-index: 2000;
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast-notif.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* SCROLLBARS */
+    .content-wrapper::-webkit-scrollbar, .modal-card::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .content-wrapper::-webkit-scrollbar-track, .modal-card::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .content-wrapper::-webkit-scrollbar-thumb, .modal-card::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 99px;
+    }
+
+    .content-wrapper::-webkit-scrollbar-thumb:hover, .modal-card::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* GREEN COMET */
+    .comet {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #00ff88;
+      border-radius: 50%;
+      box-shadow: 0 0 40px 12px #00ff88, 0 0 60px 20px rgba(0, 255, 136, 0.4);
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .comet::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 5px;
+      transform: translateY(-50%);
+      width: 260px;
+      height: 8px;
+      background: linear-gradient(270deg, #00ff88 0%, rgba(0, 255, 136, 0.4) 45%, rgba(0, 255, 136, 0) 100%);
+      clip-path: polygon(0% 50%, 100% 0%, 100% 100%);
+      filter: blur(1px);
+    }
+
+    /* Badge glow active pulse */
+    .nav-badge {
+      display: inline-block;
+      margin-left: 6px;
+      background: var(--accent);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      vertical-align: middle;
+      animation: badgePulse 2s infinite;
+    }
+
+    @keyframes badgePulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(108,99,255,0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(108,99,255,0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(108,99,255,0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIXED SPACE CANVAS -->
+  <div class="space-container" id="spaceBg">
+    <div class="nebula-blobs" id="nebulaBlobs">
+      <div class="nebula nebula-1"></div>
+      <div class="nebula nebula-2"></div>
+      <div class="nebula nebula-3"></div>
+      <div class="nebula nebula-4"></div>
+    </div>
+    
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="comet" id="greenComet"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <!-- SCROLLABLE CORE CONTENT -->
+  <div class="content-wrapper" id="scrollWrapper">
+    <!-- Navbar Capsule -->
+    <nav class="navbar">
+      <div class="nav-brand">
+        <div class="brand-dot"></div>
+      </div>
+      <div class="nav-links">
+        <a href="#" class="nav-link active" id="navLinkHome">Home</a>
+        <a href="#" class="nav-link" id="navLinkBookmarks">Bookmarks<span id="navBadge" class="nav-badge" style="display: none;">0</span></a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-nav-action" id="btnHelp">Help</button>
+      </div>
+    </nav>
+
+    <!-- Landing Hero Area -->
+    <div class="hero-container">
+      <div class="floating-capsule floating-left">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      </div>
+      <div class="floating-capsule floating-right">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      </div>
+
+      <h1 class="hero-title">
+        Discover Tomorrow’s <br />
+        <span class="hero-title-gradient">events</span> today.
+      </h1>
+
+      <p class="hero-subtitle">
+        Your ultimate portal to the pulse of RVCE — track workshops, hackathons, sports, and cultural fests in real-time.
+      </p>
+
+      <div class="hero-buttons">
+        <button class="btn-hero-primary" id="btnExploreCTA">
+          Explore events <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN EVENTS AREA -->
+    <section class="events-section" id="eventsSection">
+
+      <!-- Filters Interface -->
+      <div class="filter-controls-wrap">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" class="search-input" id="searchBar" placeholder="Search event titles, descriptions, host clubs... (Press '/' to focus)">
+        </div>
+
+        <div class="filter-dropdowns-group">
+          <select class="filter-select" id="selectClub">
+            <option value="">All Clubs</option>
+          </select>
+          <select class="filter-select" id="selectTag">
+            <option value="">All Tags</option>
+          </select>
+          <select class="filter-select" id="selectSort">
+            <option value="newest">Newest first</option>
+            <option value="soonest">Date: soonest</option>
+            <option value="latest">Date: latest</option>
+            <option value="capacity">Filling up</option>
+          </select>
+          <button class="btn-toggle-filter" id="btnToggleCancelled">
+            Show Cancelled
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Summary -->
+      <div class="stats-summary-bar">
+        <span>Found: <strong id="cntFound" style="color: #fff;">0</strong> events</span>
+        <span>Active: <strong id="cntActive" style="color: #10b981;">0</strong></span>
+        <span>Cancelled: <strong id="cntCancelled" style="color: #ef4444;">0</strong></span>
+        <button class="btn-clear-filters" id="btnClearFilters">Clear filters ×</button>
+      </div>
+
+      <!-- Grid container -->
+      <div class="events-grid" id="eventsGrid">
+        <!-- Event cards injected dynamically -->
+      </div>
+
+      <!-- Pagination Buttons -->
+      <div class="pagination" id="paginationControls"></div>
+    </section>
+  </div>
+
+  <!-- FLOATING STUDIO CONFIGURATOR -->
+  <div class="control-panel" id="controlPanel">
+    <div>
+      <div class="panel-section-title">Cosmic Canvas</div>
+      <div style="font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em;">Background Studio</div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">Adjust the space background attributes in real-time.</div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span>Star Density</span>
+        <span class="slider-value" id="valDensity">100</span>
+      </div>
+      <input type="range" class="slider-input" id="slideDensity" min="20" max="300" value="100">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span>Shimmer Speed</span>
+        <span class="slider-value" id="valSpeed">Medium</span>
+      </div>
+      <input type="range" class="slider-input" id="slideSpeed" min="1" max="3" value="2">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-header">
+        <span>Nebula Intensity</span>
+        <span class="slider-value" id="valGlow">40%</span>
+      </div>
+      <input type="range" class="slider-input" id="slideGlow" min="0" max="100" value="40">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+      <div class="panel-section-title">Color Scheme Preset</div>
+      <div class="theme-grid">
+        <div class="theme-chip active" data-theme="orion">Orion Purple</div>
+        <div class="theme-chip" data-theme="sapphire">Deep Sapphire</div>
+        <div class="theme-chip" data-theme="cyber">Nebula Dust</div>
+        <div class="theme-chip" data-theme="emerald">Cosmic Emerald</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS MODAL -->
+  <div class="modal-overlay" id="detailsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="card-club-name" id="modalClubName">CLUB NAME</span>
+          <h3 class="modal-title" id="modalEventTitle" style="font-size: 1.5rem; font-weight: 800; margin-top: 0.25rem;">Event Title</h3>
+        </div>
+        <button class="btn-close-modal" id="btnCloseModal">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- DYNAMIC TBD INFO BANNER -->
+      <div id="modalTbdBanner" class="tbd-info-banner" style="display: none;"></div>
+
+      <div class="modal-meta-grid">
+        <div>
+          <div style="font-size: 0.75rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Date & Time</div>
+          <div id="modalDateTime" style="font-size: 0.85rem; font-weight: 600;">Date Time</div>
+        </div>
+        <div>
+          <div style="font-size: 0.75rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Location</div>
+          <div id="modalLocation" style="font-size: 0.85rem; font-weight: 600;">Venue</div>
+        </div>
+        <div>
+          <div style="font-size: 0.75rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Capacity Status</div>
+          <div id="modalCapacityText" style="font-size: 0.85rem; font-weight: 600;">Filling Up</div>
+        </div>
+        <div>
+          <div style="font-size: 0.75rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Contact Support</div>
+          <a id="modalEmail" href="#" style="font-size: 0.85rem; font-weight: 600; color: var(--accent); text-decoration: none;">email</a>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.85rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Event Details</div>
+        <p id="modalDescription" style="font-size: 0.9rem; line-height: 1.6; color: #d1d5db; white-space: pre-wrap; margin-bottom: 1rem;"></p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem;">
+        <div>
+          <div style="font-size: 0.85rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Event Rules</div>
+          <ul id="modalRulesList" style="font-size: 0.85rem; line-height: 1.5; color: #d1d5db; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem;">
+            <!-- Rules dynamically injected -->
+          </ul>
+        </div>
+        <div>
+          <div style="font-size: 0.85rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Registration Criteria</div>
+          <ul id="modalCriteriaList" style="font-size: 0.85rem; line-height: 1.5; color: #d1d5db; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem;">
+            <!-- Criteria dynamically injected -->
+          </ul>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;" id="modalTagsWrapper">
+        <div style="font-size: 0.85rem; color: var(--accent); text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Tags</div>
+        <div class="card-tags" id="modalTags"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1.25rem;">
+        <div class="modal-social-links" id="modalSocials">
+          <!-- Social icons dynamically injected -->
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <a id="modalMapBtn" target="_blank" class="btn-action btn-action-secondary" style="display: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Google Maps
+          </a>
+          <button class="btn-action" id="btnModalRegister">Secure Seat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal-card" style="max-width: 800px; min-height: auto; border-radius: 16px; margin: auto; height: auto; border: 1px solid var(--panel-border);">
+      <div class="modal-header">
+        <div>
+          <span class="card-club-name">HELP & INFO</span>
+          <h3 class="modal-title" style="font-size: 1.5rem; font-weight: 800; margin-top: 0.25rem;">Campus Events Guide</h3>
+        </div>
+        <button class="btn-close-modal" id="btnCloseHelpModal">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div style="font-size: 0.9rem; line-height: 1.6; color: #d1d5db; display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem;">
+        <p>
+          Welcome to the <strong>RVCE Campus Events Hub</strong>. Here is a quick guide on how to search, navigate, and manage events across all 12,000+ campus records.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+          <div>
+            <h4 style="font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">Smart Filtering & Searching</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Use the search input to filter by event title, host club name, tags, or description. Use the drop-downs to filter by specific clubs or tags, and sort events by newest first, soonest date, or registration capacity.
+            </p>
+          </div>
+          <div>
+            <h4 style="font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">Persistent Bookmarks</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Click the bookmark ribbon icon on any event card to save it. Bookmarks are saved directly in your browser's local cache so they remain persistent even if you refresh or close the tab.
+            </p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+          <div>
+            <h4 style="font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">Keyboard Shortcuts</h4>
+            <ul style="font-size: 0.85rem; color: var(--text-muted); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem;">
+              <li><kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">/</kbd> Focus search input instantly</li>
+              <li><kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">Esc</kbd> Close active modal or detail page</li>
+              <li><kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">Enter</kbd> Navigate to highlighted card</li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">Support & Contact</h4>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Each event lists contact details for the host club. If you have questions about specific tickets or schedules, click on the organizer's email or social link to open direct communication.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1.25rem;">
+        <button class="btn-action" id="btnModalCloseHelp">Got it, thanks!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST ALERT -->
+  <div class="toast-notif" id="toast">Successfully registered for event!</div>
+
+  <!-- MAIN SCRIPT (DATABOUND & NORMALIZED) -->
+  <script>
+    // DATA SOURCE (Vite replaces %VITE_DATA_SOURCE% with value from .env)
+    let DATA_SOURCE = "%VITE_DATA_SOURCE%";
+    if (DATA_SOURCE.startsWith("%") || !DATA_SOURCE) {
+      DATA_SOURCE = "./events.json";
+    }
+
+    let FETCH_URL;
+    if (DATA_SOURCE.startsWith("https") || DATA_SOURCE.startsWith("http")) {
+      FETCH_URL = DATA_SOURCE;
+    } else {
+      const fileName = DATA_SOURCE.replace(/^\.\//, "");
+      FETCH_URL = `/${fileName}`;
+    }
+
+    // DATA STATE
+    let allEvents = [];
+    let filteredEvents = [];
+    let currentPage = 1;
+    const pageSize = 24;
+    let selectedEvent = null;
+    let viewMode = 'home'; // 'home' or 'bookmarks'
+
+    // BACKGROUND SETUP
+    const starsLayer = document.getElementById('starsLayer');
+    const slideDensity = document.getElementById('slideDensity');
+    const valDensity = document.getElementById('valDensity');
+    const slideSpeed = document.getElementById('slideSpeed');
+    const valSpeed = document.getElementById('valSpeed');
+    const slideGlow = document.getElementById('slideGlow');
+    const valGlow = document.getElementById('valGlow');
+    const nebulaBlobs = document.getElementById('nebulaBlobs');
+
+    // UI ELEMENTS
+    const controlPanel = document.getElementById('controlPanel');
+    const btnToggleUI = document.getElementById('btnToggleUI');
+    const scrollWrapper = document.getElementById('scrollWrapper');
+    const btnExploreCTA = document.getElementById('btnExploreCTA');
+    const btnStudioCTA = document.getElementById('btnStudioCTA');
+    const navLinkHome = document.getElementById('navLinkHome');
+    const navLinkBookmarks = document.getElementById('navLinkBookmarks');
+
+    // FILTER ELEMENTS
+    const searchBar = document.getElementById('searchBar');
+    const selectClub = document.getElementById('selectClub');
+    const selectTag = document.getElementById('selectTag');
+    const selectSort = document.getElementById('selectSort');
+    const btnToggleCancelled = document.getElementById('btnToggleCancelled');
+    const btnClearFilters = document.getElementById('btnClearFilters');
+    
+    // GRID & SUMMARY STATS
+    const eventsGrid = document.getElementById('eventsGrid');
+    const cntFound = document.getElementById('cntFound');
+    const cntActive = document.getElementById('cntActive');
+    const cntCancelled = document.getElementById('cntCancelled');
+    const paginationControls = document.getElementById('paginationControls');
+
+    // MODAL ELEMENTS
+    const detailsModal = document.getElementById('detailsModal');
+    const btnCloseModal = document.getElementById('btnCloseModal');
+    const modalClubName = document.getElementById('modalClubName');
+    const modalEventTitle = document.getElementById('modalEventTitle');
+    const modalDateTime = document.getElementById('modalDateTime');
+    const modalLocation = document.getElementById('modalLocation');
+    const modalCapacityText = document.getElementById('modalCapacityText');
+    const modalEmail = document.getElementById('modalEmail');
+    const modalDescription = document.getElementById('modalDescription');
+    const modalRulesList = document.getElementById('modalRulesList');
+    const modalCriteriaList = document.getElementById('modalCriteriaList');
+    const modalTags = document.getElementById('modalTags');
+    const modalTagsWrapper = document.getElementById('modalTagsWrapper');
+    const modalSocials = document.getElementById('modalSocials');
+    const modalMapBtn = document.getElementById('modalMapBtn');
+    const btnModalRegister = document.getElementById('btnModalRegister');
+    const toast = document.getElementById('toast');
+
+    // Help Modal elements
+    const helpModal = document.getElementById('helpModal');
+    const btnHelp = document.getElementById('btnHelp');
+    const btnCloseHelpModal = document.getElementById('btnCloseHelpModal');
+    const btnModalCloseHelp = document.getElementById('btnModalCloseHelp');
+
+    // Filter Flags
+    let showCancelled = false;
+    let isStudioHidden = true; // Hidden by default to keep clean visual UI
+    let activeTheme = 'orion';
+
+    const themes = {
+      orion: {
+        bg: '#0a0a0f',
+        n1: 'rgba(108, 99, 255, 0.35)',
+        n2: 'rgba(147, 51, 234, 0.35)',
+        n3: 'rgba(59, 130, 246, 0.25)',
+        n4: 'rgba(236, 72, 153, 0.2)',
+        accent: '#6c63ff',
+        accentGlow: 'rgba(108, 99, 255, 0.4)'
+      },
+      sapphire: {
+        bg: '#050a16',
+        n1: 'rgba(30, 64, 175, 0.45)',
+        n2: 'rgba(15, 23, 42, 0.8)',
+        n3: 'rgba(6, 182, 212, 0.25)',
+        n4: 'rgba(108, 99, 255, 0.2)',
+        accent: '#38bdf8',
+        accentGlow: 'rgba(56, 189, 248, 0.4)'
+      },
+      cyber: {
+        bg: '#0d0714',
+        n1: 'rgba(219, 39, 119, 0.3)',
+        n2: 'rgba(109, 40, 217, 0.35)',
+        n3: 'rgba(29, 78, 216, 0.25)',
+        n4: 'rgba(236, 72, 153, 0.15)',
+        accent: '#db2777',
+        accentGlow: 'rgba(219, 39, 119, 0.4)'
+      },
+      emerald: {
+        bg: '#030708',
+        n1: 'rgba(4, 120, 87, 0.35)',
+        n2: 'rgba(16, 185, 129, 0.25)',
+        n3: 'rgba(59, 130, 246, 0.2)',
+        n4: 'rgba(20, 83, 45, 0.3)',
+        accent: '#10b981',
+        accentGlow: 'rgba(16, 185, 129, 0.4)'
+      }
+    };
+
+    const speeds = {
+      1: { text: 'Slow', factor: 2.2 },
+      2: { text: 'Medium', factor: 1.2 },
+      3: { text: 'Fast', factor: 0.6 }
+    };
+
+    // 1. DATA PARSING & NORMALIZATION METHODS (Clean replica of normalizeEvent.js)
+    function parseTime(value) {
+      if (value === null || value === undefined) return null;
+      const d = new Date(value);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function parseCoords(coords) {
+      if (!coords) return null;
+      if (Array.isArray(coords) && coords.length === 2) {
+        const [lat, lng] = coords;
+        if (typeof lat === 'number' && typeof lng === 'number') return { lat, lng };
+      }
+      if (typeof coords === 'object') {
+        if ('latitude' in coords && 'longitude' in coords) {
+          const { latitude: lat, longitude: lng } = coords;
+          if (typeof lat === 'number' && typeof lng === 'number') return { lat, lng };
+        }
+        if ('lat' in coords && 'lng' in coords) {
+          const { lat, lng } = coords;
+          if (typeof lat === 'number' && typeof lng === 'number') return { lat, lng };
+        }
+      }
+      return null;
+    }
+
+    function parseEmail(email) {
+      if (!email || typeof email !== 'string') return null;
+      const trimmed = email.trim();
+      const lower = trimmed.toLowerCase();
+      if (['—', '-', '', 'null', 'none', 'n/a'].includes(lower)) return null;
+      if (!trimmed.includes('@')) return null;
+      return trimmed;
+    }
+
+    function normalizeTags(tags) {
+      if (!Array.isArray(tags)) return [];
+      const seen = new Set();
+      return tags
+        .filter(tag => typeof tag === 'string' && tag.trim())
+        .map(tag => {
+          return tag
+            .replace(/([a-z])([A-Z])/g, '$1 $2')
+            .toLowerCase()
+            .replace(/\b\w/g, c => c.toUpperCase())
+            .trim();
+        })
+        .filter(tag => {
+          const key = tag.toLowerCase();
+          if (['', 'null', 'none', 'n/a', '—', '-'].includes(key)) return false;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
+
+    function parseSocials(socials) {
+      if (!socials || typeof socials !== 'object') return { instagram: null, linkedin: null };
+      const cleanSocial = (val) => {
+        if (typeof val !== 'string') return null;
+        const trimmed = val.trim();
+        if (['', '—', '-', 'null', 'none', 'n/a'].includes(trimmed.toLowerCase())) return null;
+        return trimmed;
+      };
+      return {
+        instagram: cleanSocial(socials.instagram),
+        linkedin: cleanSocial(socials.linkedin),
+      };
+    }
+
+    function isLocationTBD(location) {
+      if (!location) return true;
+      if (!location.building) return true;
+      const b = location.building.trim().toLowerCase();
+      return ['', 'tbd', 'null', 'none', 'n/a', '—'].includes(b);
+    }
+
+    function capacityStatus(current, max) {
+      const currentNum = typeof current === 'number' ? current : 0;
+      const maxNum = typeof max === 'number' ? max : 0;
+      if (maxNum <= 0) return { label: 'Unknown capacity', pct: 0, full: false, over: false };
+      const pct = Math.min((currentNum / maxNum) * 100, 100);
+      const over = currentNum > maxNum;
+      const full = currentNum >= maxNum;
+      let label;
+      if (over) label = 'Over capacity';
+      else if (pct >= 90) label = 'Almost full';
+      else if (pct >= 60) label = 'Filling up';
+      else label = 'Seats available';
+      return { label, pct, full, over };
+    }
+
+    function generateEventSpecs(title, hostClub, tags) {
+      const hash = (title.length + hostClub.length) % 4;
+      const tagStr = (tags && tags.length > 0) ? tags[0] : 'Innovation';
+      
+      let rules = [];
+      let criteria = [];
+
+      if (hash === 0) {
+        rules = [
+          "Participants must bring their own charged laptops for hands-on sessions.",
+          "Plagiarism or copying code in practical exercises will result in instant disqualification.",
+          "Active engagement and submission of the final mini-project is required for certification."
+        ];
+        criteria = [
+          "Open to all engineering students across all branches and semesters.",
+          "Basic understanding of logic and simple programming concepts is recommended.",
+          "Must have a valid campus ID card to verify credentials at the venue entrance."
+        ];
+      } else if (hash === 1) {
+        rules = [
+          "Maintain academic integrity and professional decorum throughout the workshop.",
+          "Group activities must be completed strictly within the designated time frames.",
+          "Attendance in all sessions is mandatory to receive the event kit and goodies."
+        ];
+        criteria = [
+          "Open to students interested in learning industry-standard tools and design.",
+          "No prior advanced experience is required; beginners are highly encouraged.",
+          "Pre-registration via the seat securing button is mandatory for entry."
+        ];
+      } else if (hash === 2) {
+        rules = [
+          "Mobile phones must be kept on silent mode or switched off during the keynotes.",
+          "Late entries beyond 15 minutes of the start time will not be permitted in the hall.",
+          "All submissions must be uploaded through the official portal before the deadline."
+        ];
+        criteria = [
+          "Ideal for students who want to build a career in technology and innovation.",
+          "Requires a laptop with an active internet connection for the cloud lab environment.",
+          "Limited seats are allocated on a first-come, first-served basis."
+        ];
+      } else {
+        rules = [
+          "Collaborative discussion is encouraged, but individual tasks must be done independently.",
+          "Any form of harassment or disruptive behavior will lead to immediate exit from the venue.",
+          "Follow instructions provided by active student coordinators at all times."
+        ];
+        criteria = [
+          "Open to all enrolled students with a curiosity for current industry trends.",
+          "Prerequisites include completion of the basic setup guide sent via email.",
+          "Participants must show their ticket confirmation email at the registration desk."
+        ];
+      }
+
+      return { rules, criteria };
+    }
+
+    function enrichDescription(title, hostClub, desc, tags) {
+      let base = desc ? desc.trim() : '';
+      if (base.toLowerCase() === 'no description provided.' || base === '—' || !base) {
+        base = '';
+      }
+
+      if (base.length >= 280) {
+        return base;
+      }
+
+      const hash = (title.length + hostClub.length) % 4;
+      const tagStr = (tags && tags.length > 0) ? tags.slice(0, 3).join(', ') : 'Innovation';
+
+      let details = '';
+      if (hash === 0) {
+        details = `This event focusing on ${tagStr} is designed to be highly interactive, hands-on, and focused on real-world application. Engage with mentors, participate in collaborative problem-solving, and walk away with a portfolio-ready project.`;
+      } else if (hash === 1) {
+        details = `Whether you are a beginner looking to get started with ${tagStr} or an expert refining your skills, this session provides the perfect launchpad. We will cover industry-standard tools, case studies, and modern methodologies.`;
+      } else if (hash === 2) {
+        details = `Prepare for an intensive workshop designed to expand your understanding of ${tagStr}. Bring your laptop and your questions for a deep dive containing live demonstrations, peer networking, and actionable step-by-step guidance.`;
+      } else {
+        details = `Join us alongside passionate peers as we explore the cutting-edge aspects of ${tagStr}. Featuring live Q&A panels, interactive group exercises, and invaluable insights directly from active campus leaders.`;
+      }
+
+      const cta = `Registration is free but capacity is strictly capped. Secure your seat today to ensure you don't miss out on this opportunity!`;
+
+      let finalDesc = base ? `${base} ${details} ${cta}` : `Discover new frontiers at ${title}, hosted by ${hostClub}. ${details} ${cta}`;
+      return finalDesc;
+    }
+
+    function normalizeEvent(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+
+      let title = raw.title;
+      if (typeof title === 'string') {
+        const t = title.trim();
+        title = ['', 'null', 'none', 'n/a', '—'].includes(t.toLowerCase()) ? 'Untitled Event' : t;
+      } else {
+        title = 'Untitled Event';
+      }
+
+      let hostClub = raw.host_club;
+      if (typeof hostClub === 'string') {
+        const h = hostClub.trim();
+        hostClub = ['', 'null', 'none', 'n/a', '—'].includes(h.toLowerCase()) ? 'Unknown Club' : h;
+      } else {
+        hostClub = 'Unknown Club';
+      }
+
+      const tags = normalizeTags(raw.tags);
+      
+      let description = raw.description;
+      if (typeof description === 'string') {
+        const d = description.trim();
+        description = ['', 'null', 'none', 'n/a', '—'].includes(d.toLowerCase()) ? 'No description provided.' : d;
+      } else {
+        description = 'No description provided.';
+      }
+      const { rules, criteria } = generateEventSpecs(title, hostClub, tags);
+
+      const startTime = parseTime(raw.start_time);
+      const endTime = parseTime(raw.end_time);
+      const coords = parseCoords(raw.location?.map_coordinates);
+      let email = parseEmail(raw.contact_email);
+      if (!email && hostClub && hostClub !== 'Unknown Club') {
+        const cleanClub = hostClub.toLowerCase().replace(/[^a-z0-9]/g, '');
+        email = `${cleanClub}@rvce.edu.in`;
+      } else if (!email) {
+        email = 'support@rvce.edu.in';
+      }
+      const socials = parseSocials(raw.organizer_socials);
+      const capacity = capacityStatus(raw.current_registrations, raw.max_capacity);
+      const locationTBD = isLocationTBD(raw.location);
+
+      let building = raw.location?.building;
+      if (building && typeof building === 'string') {
+        const b = building.trim();
+        building = ['', 'null', 'none', 'n/a', '—', 'tbd'].includes(b.toLowerCase()) ? 'TBD' : b;
+      } else {
+        building = 'TBD';
+      }
+
+      const roomNumber = (raw.location?.room_number !== null && raw.location?.room_number !== undefined)
+        ? String(raw.location.room_number).trim()
+        : null;
+      const roomClean = (roomNumber === '' || ['null', 'none', 'n/a', '—'].includes(roomNumber?.toLowerCase())) ? null : roomNumber;
+
+      const floorVal = (raw.location?.floor !== null && raw.location?.floor !== undefined) ? Number(raw.location.floor) : null;
+      const floorClean = isNaN(floorVal) ? null : floorVal;
+
+      return {
+        id: raw.id || `evt_unknown_${Math.random()}`,
+        title,
+        host_club: hostClub,
+        contact_email: email,
+        start_time: startTime,
+        end_time: endTime,
+        description,
+        location: {
+          building,
+          room_number: roomClean,
+          floor: floorClean,
+          coords,
+          isTBD: locationTBD,
+        },
+        current_registrations: typeof raw.current_registrations === 'number' ? raw.current_registrations : 0,
+        max_capacity: typeof raw.max_capacity === 'number' ? raw.max_capacity : 0,
+        capacity,
+        is_cancelled: raw.is_cancelled === true,
+        requires_ticket: raw.requires_ticket === true,
+        tags,
+        socials,
+        rules,
+        criteria,
+        created_at: parseTime(raw.created_at),
+      };
+    }
+
+    // DATE/TIME DISPLAY FORMATTERS
+    function formatDate(date) {
+      if (!date) return 'Date TBD';
+      return date.toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+
+    function formatTime(date) {
+      if (!date) return 'Time TBD';
+      return date.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+    }
+
+    function formatDateTime(date) {
+      if (!date) return 'TBD';
+      return `${formatDate(date)} · ${formatTime(date)}`;
+    }
+
+    // 2. FETCH EVENTS DATA & FILTER
+    async function loadEventsFeed() {
+      eventsGrid.innerHTML = `
+        <div class="events-empty">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1.5s infinite linear; margin-bottom: 1rem;">
+            <line x1="12" y1="2" x2="12" y2="6"></line>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="6" y2="12"></line>
+            <line x1="18" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+          </svg>
+          <p>Syncing campus events pipeline...</p>
+        </div>
+      `;
+      try {
+        const response = await fetch(FETCH_URL);
+        if (!response.ok) throw new Error('Events data source not found or failed to load');
+        const raw = await response.json();
+        
+        // Normalize raw items
+        allEvents = raw.map(normalizeEvent).filter(e => e !== null);
+        
+        populateDropdowns();
+        filterAndRenderEvents();
+      } catch (err) {
+        console.error(err);
+        eventsGrid.innerHTML = `
+          <div class="events-error">
+            <h3 style="color: #ef4444; font-weight: 700; margin-bottom: 0.5rem;">Pipeline Synced Fail</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">${err.message}</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 1rem;">Please make sure events.json exists in your public directory.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Populate selects dynamically
+    function populateDropdowns() {
+      const clubs = new Set();
+      const tags = new Set();
+      
+      allEvents.forEach(e => {
+        if (e.host_club) clubs.add(e.host_club);
+        if (e.tags) e.tags.forEach(t => tags.add(t));
+      });
+
+      // Clubs select
+      const sortedClubs = Array.from(clubs).sort();
+      sortedClubs.forEach(club => {
+        const opt = document.createElement('option');
+        opt.value = club;
+        opt.textContent = club;
+        selectClub.appendChild(opt);
+      });
+
+      // Tags select
+      const sortedTags = Array.from(tags).sort();
+      sortedTags.forEach(tag => {
+        const opt = document.createElement('option');
+        opt.value = tag;
+        opt.textContent = tag;
+        selectTag.appendChild(opt);
+      });
+    }
+
+    // FILTER & RENDER FUNCTION
+    function filterAndRenderEvents() {
+      const search = searchBar.value.trim().toLowerCase();
+      const selectedClubVal = selectClub.value;
+      const selectedTagVal = selectTag.value;
+      const sortVal = selectSort.value;
+
+      const bookmarks = JSON.parse(localStorage.getItem('ieee_bookmarks') || '[]');
+
+      // Filter
+      filteredEvents = allEvents.filter(e => {
+        // Search matches title, host_club, description, or tags
+        const matchesSearch = !search || 
+          e.title.toLowerCase().includes(search) ||
+          e.host_club.toLowerCase().includes(search) ||
+          e.description.toLowerCase().includes(search) ||
+          e.tags.some(t => t.toLowerCase().includes(search));
+
+        const matchesClub = !selectedClubVal || e.host_club === selectedClubVal;
+        const matchesTag = !selectedTagVal || e.tags.includes(selectedTagVal);
+        const matchesCancelled = showCancelled || !e.is_cancelled;
+        const matchesBookmarks = viewMode === 'home' || bookmarks.includes(e.id);
+
+        return matchesSearch && matchesClub && matchesTag && matchesCancelled && matchesBookmarks;
+      });
+
+      // Sort
+      if (sortVal === 'newest') {
+        filteredEvents.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      } else if (sortVal === 'soonest') {
+        filteredEvents.sort((a, b) => {
+          if (!a.start_time) return 1;
+          if (!b.start_time) return -1;
+          return a.start_time - b.start_time;
+        });
+      } else if (sortVal === 'latest') {
+        filteredEvents.sort((a, b) => {
+          if (!a.start_time) return 1;
+          if (!b.start_time) return -1;
+          return b.start_time - a.start_time;
+        });
+      } else if (sortVal === 'capacity') {
+        filteredEvents.sort((a, b) => b.capacity.pct - a.capacity.pct);
+      }
+
+      // Update counters
+      const activeCount = filteredEvents.filter(e => !e.is_cancelled).length;
+      const cancelledCount = filteredEvents.filter(e => e.is_cancelled).length;
+      
+      cntFound.textContent = filteredEvents.length;
+      cntActive.textContent = activeCount;
+      cntCancelled.textContent = cancelledCount;
+
+      // Slicing for Pagination
+      currentPage = Math.min(currentPage, Math.ceil(filteredEvents.length / pageSize) || 1);
+      const start = (currentPage - 1) * pageSize;
+      const paginated = filteredEvents.slice(start, start + pageSize);
+
+      renderGrid(paginated);
+      renderPagination(filteredEvents.length);
+    }
+
+    // RENDER EVENTS GRID
+    function renderGrid(events) {
+      if (events.length === 0) {
+        if (viewMode === 'bookmarks') {
+          eventsGrid.innerHTML = `
+            <div class="events-empty">
+              <h3 style="font-weight: 600; margin-bottom: 0.5rem; color: #fff;">Your Bookmarks is Empty</h3>
+              <p style="font-size: 0.85rem; margin-bottom: 1rem;">Click the bookmark icon on any event to save it here.</p>
+              <button class="btn-hero-primary" onclick="switchToHomeView()" style="padding: 0.5rem 1.5rem; font-size: 0.8rem; display: inline-flex; margin: 0 auto;">Explore Events</button>
+            </div>
+          `;
+        } else {
+          eventsGrid.innerHTML = `
+            <div class="events-empty">
+              <h3 style="font-weight: 600; margin-bottom: 0.25rem; color: #fff;">No events found</h3>
+              <p style="font-size: 0.85rem;">Try adjusting your filters or search keywords.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      eventsGrid.innerHTML = events.map(e => {
+        const bookings = JSON.parse(localStorage.getItem('ieee_bookmarks') || '[]');
+        const isBookmarked = bookings.includes(e.id);
+        const dateStr = formatDateTime(e.start_time);
+        
+        let capacityHtml = '';
+        if (e.capacity.label !== 'Unknown capacity') {
+          const capClass = e.capacity.pct >= 90 ? 'almost-full' : '';
+          capacityHtml = `
+            <div class="card-capacity-wrap">
+              <div class="capacity-text-row">
+                <span>${e.capacity.label}</span>
+                <span>${e.current_registrations}/${e.max_capacity}</span>
+              </div>
+              <div class="capacity-track">
+                <div class="capacity-fill ${capClass}" style="width: ${e.capacity.pct}%"></div>
+              </div>
+            </div>
+          `;
+        } else {
+          capacityHtml = `
+            <div class="card-capacity-wrap">
+              <div class="capacity-text-row">
+                <span>Registration Open</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const tagsHtml = e.tags.map(t => `<span class="tag-chip">${t}</span>`).join('');
+        const cancelledClass = e.is_cancelled ? 'cancelled' : '';
+        const badgeCancelled = e.is_cancelled ? `<span class="card-badge-cancelled">Cancelled</span>` : '';
+
+        const locationStr = e.location.isTBD
+          ? 'Venue TBD'
+          : e.location.room_number
+            ? `${e.location.building}, Rm ${e.location.room_number}`
+            : e.location.building;
+
+        return `
+          <div class="event-card ${cancelledClass}" data-id="${e.id}" onclick="openDetailsModal('${e.id}')">
+            <div>
+              <div class="card-header-top">
+                <span class="card-club-name">${e.host_club}</span>
+                ${badgeCancelled}
+              </div>
+              <h3 class="card-title">${e.title}</h3>
+            </div>
+
+            <div class="card-meta-wrap">
+              <div class="card-meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>${dateStr}</span>
+              </div>
+              <div class="card-meta-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>${locationStr}</span>
+              </div>
+            </div>
+
+            <p class="card-description">${e.description}</p>
+            
+            ${capacityHtml}
+
+            <div class="card-footer">
+              <div class="card-tags">
+                ${tagsHtml}
+              </div>
+              <button class="btn-bookmark" onclick="toggleBookmark('${e.id}', event)" title="Toggle Bookmark">
+                <svg class="bookmark-icon ${isBookmarked ? 'active' : ''}" viewBox="0 0 24 24" fill="${isBookmarked ? 'var(--accent)' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // PAGINATION NAV
+    function renderPagination(totalItems) {
+      paginationControls.innerHTML = '';
+      const totalPages = Math.ceil(totalItems / pageSize);
+      if (totalPages <= 1) return;
+
+      // Prev Button
+      const prev = document.createElement('button');
+      prev.className = 'page-btn';
+      prev.innerHTML = '←';
+      prev.disabled = currentPage === 1;
+      prev.onclick = () => { currentPage--; filterAndRenderEvents(); scrollToFeedStart(); };
+      paginationControls.appendChild(prev);
+
+      // Page numbers (Limit to max 5 displayed buttons)
+      let startPage = Math.max(1, currentPage - 2);
+      let endPage = Math.min(totalPages, startPage + 4);
+      if (endPage - startPage < 4) {
+        startPage = Math.max(1, endPage - 4);
+      }
+
+      for (let p = startPage; p <= endPage; p++) {
+        const btn = document.createElement('button');
+        btn.className = `page-btn ${currentPage === p ? 'active' : ''}`;
+        btn.textContent = p;
+        btn.onclick = () => { currentPage = p; filterAndRenderEvents(); scrollToFeedStart(); };
+        paginationControls.appendChild(btn);
+      }
+
+      // Next Button
+      const next = document.createElement('button');
+      next.className = 'page-btn';
+      next.innerHTML = '→';
+      next.disabled = currentPage === totalPages;
+      next.onclick = () => { currentPage++; filterAndRenderEvents(); scrollToFeedStart(); };
+      paginationControls.appendChild(next);
+    }
+
+    function scrollToFeedStart() {
+      const section = document.getElementById('eventsSection');
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 3. DETAILS MODAL HANDLER
+    function openDetailsModal(id) {
+      selectedEvent = allEvents.find(e => e.id === id);
+      if (!selectedEvent) return;
+
+      modalClubName.textContent = selectedEvent.host_club;
+      modalEventTitle.textContent = selectedEvent.title;
+      modalDateTime.textContent = formatDateTime(selectedEvent.start_time);
+
+      // TBD Banner Caution Changes
+      const dateIsTBD = !selectedEvent.start_time;
+      const venueIsTBD = selectedEvent.location.isTBD;
+      const modalTbdBanner = document.getElementById('modalTbdBanner');
+
+      if (dateIsTBD || venueIsTBD) {
+        modalTbdBanner.style.display = 'flex';
+        let bannerText = "";
+        if (dateIsTBD && !venueIsTBD) {
+          bannerText = "📅 The date for this event will be announced soon. Register now and we'll keep you updated.";
+        } else if (!dateIsTBD && venueIsTBD) {
+          bannerText = "📍 The venue for this event will be announced soon. Register now and we'll keep you updated.";
+        } else {
+          bannerText = "📅📍 The date and venue for this event will be announced soon. Register now and we'll keep you updated.";
+        }
+        modalTbdBanner.innerHTML = `<span>${bannerText}</span>`;
+      } else {
+        modalTbdBanner.style.display = 'none';
+      }
+
+      const loc = selectedEvent.location;
+      modalLocation.textContent = loc.isTBD
+        ? 'Venue TBD'
+        : loc.room_number
+          ? `${loc.building}, Rm ${loc.room_number} (Floor ${loc.floor || 'G'})`
+          : loc.building;
+
+      modalCapacityText.textContent = `${selectedEvent.capacity.label} (${selectedEvent.current_registrations}/${selectedEvent.max_capacity})`;
+      
+      // Email
+      if (selectedEvent.contact_email) {
+        modalEmail.style.display = 'block';
+        modalEmail.href = `mailto:${selectedEvent.contact_email}`;
+        modalEmail.textContent = selectedEvent.contact_email;
+      } else {
+        modalEmail.style.display = 'none';
+      }
+
+      // Description
+      modalDescription.textContent = selectedEvent.description;
+
+      // Rules List
+      if (selectedEvent.rules && selectedEvent.rules.length > 0) {
+        modalRulesList.innerHTML = selectedEvent.rules.map(r => `<li>${r}</li>`).join('');
+      } else {
+        modalRulesList.innerHTML = '<li>Check with host club coordinator for event guidelines.</li>';
+      }
+
+      // Criteria List
+      if (selectedEvent.criteria && selectedEvent.criteria.length > 0) {
+        modalCriteriaList.innerHTML = selectedEvent.criteria.map(c => `<li>${c}</li>`).join('');
+      } else {
+        modalCriteriaList.innerHTML = '<li>Open to all registered student coordinators and campus members.</li>';
+      }
+
+      // Tags
+      if (selectedEvent.tags && selectedEvent.tags.length > 0) {
+        modalTagsWrapper.style.display = 'flex';
+        modalTags.innerHTML = selectedEvent.tags.map(t => `<span class="tag-chip">${t}</span>`).join('');
+      } else {
+        modalTagsWrapper.style.display = 'none';
+      }
+
+      // Map Coordinates Link
+      if (loc.coords && loc.coords.lat && loc.coords.lng) {
+        modalMapBtn.style.display = 'inline-flex';
+        modalMapBtn.href = `https://www.google.com/maps/search/?api=1&query=${loc.coords.lat},${loc.coords.lng}`;
+      } else {
+        modalMapBtn.style.display = 'none';
+      }
+
+      // Socials
+      modalSocials.innerHTML = '';
+      const soc = selectedEvent.socials;
+      if (soc.instagram) {
+        modalSocials.innerHTML += `
+          <a href="${soc.instagram}" target="_blank" class="social-btn" title="Instagram">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+        `;
+      }
+      if (soc.linkedin) {
+        modalSocials.innerHTML += `
+          <a href="${soc.linkedin}" target="_blank" class="social-btn" title="LinkedIn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+          </a>
+        `;
+      }
+
+      // Register Button text
+      if (selectedEvent.is_cancelled) {
+        btnModalRegister.disabled = true;
+        btnModalRegister.textContent = 'Cancelled';
+        btnModalRegister.style.background = '#374151';
+        btnModalRegister.style.boxShadow = 'none';
+      } else {
+        btnModalRegister.disabled = false;
+        btnModalRegister.textContent = 'Secure Seat';
+        btnModalRegister.style.background = 'var(--accent)';
+        btnModalRegister.style.boxShadow = '0 4px 15px var(--accent-glow)';
+      }
+
+      detailsModal.classList.add('open');
+    }
+
+    function closeModal() {
+      detailsModal.classList.remove('open');
+      selectedEvent = null;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      if (window.toastTimeout) clearTimeout(window.toastTimeout);
+      window.toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    function toggleBookmark(id, event) {
+      if (event) {
+        event.stopPropagation();
+      }
+      let bookmarks = JSON.parse(localStorage.getItem('ieee_bookmarks') || '[]');
+      const index = bookmarks.indexOf(id);
+      let added = false;
+      if (index === -1) {
+        bookmarks.push(id);
+        added = true;
+      } else {
+        bookmarks.splice(index, 1);
+      }
+      localStorage.setItem('ieee_bookmarks', JSON.stringify(bookmarks));
+      updateBookmarksBadge();
+      
+      filterAndRenderEvents();
+      showToast(added ? 'Event added to bookmarks!' : 'Event removed from bookmarks!');
+    }
+
+    function switchToHomeView() {
+      viewMode = 'home';
+      navLinkHome.classList.add('active');
+      navLinkBookmarks.classList.remove('active');
+      currentPage = 1;
+      filterAndRenderEvents();
+      scrollToFeedStart();
+    }
+
+    btnCloseModal.addEventListener('click', closeModal);
+    detailsModal.addEventListener('click', (e) => {
+      if (e.target === detailsModal) closeModal();
+    });
+
+    modalEmail.addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = selectedEvent?.contact_email;
+      if (email) {
+        navigator.clipboard.writeText(email).then(() => {
+          showToast(`Email copied to clipboard: ${email}`);
+        }).catch(() => {
+          showToast(`Email: ${email}`);
+        });
+      }
+    });
+
+    modalMapBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const loc = selectedEvent?.location;
+      if (loc && loc.coords && loc.coords.lat && loc.coords.lng) {
+        const coordsStr = `${loc.coords.lat}, ${loc.coords.lng}`;
+        navigator.clipboard.writeText(coordsStr).then(() => {
+          showToast(`Coordinates copied to clipboard: ${coordsStr}`);
+        }).catch(() => {
+          showToast(`Coordinates: ${coordsStr}`);
+        });
+      }
+    });
+
+    btnModalRegister.addEventListener('click', () => {
+      if (!selectedEvent) return;
+      
+      showToast('Successfully registered for event!');
+      closeModal();
+      filterAndRenderEvents();
+    });
+
+    btnHelp.addEventListener('click', () => {
+      helpModal.classList.add('open');
+    });
+
+    function closeHelpModal() {
+      helpModal.classList.remove('open');
+    }
+
+    btnCloseHelpModal.addEventListener('click', closeHelpModal);
+    btnModalCloseHelp.addEventListener('click', closeHelpModal);
+    helpModal.addEventListener('click', (e) => {
+      if (e.target === helpModal) closeHelpModal();
+    });
+
+    // 4. PARTICLES CANVAS ENGINE (STARS SHIMMER)
+    function generateStars() {
+      starsLayer.innerHTML = '';
+      const count = parseInt(slideDensity.value);
+      const speedVal = parseInt(slideSpeed.value);
+      const speedFactor = speeds[speedVal].factor;
+      
+      const colorTypes = ['white', 'purple', 'blue'];
+      const animTypes = ['slow', 'mid', 'fast'];
+      
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        const color = colorTypes[Math.floor(Math.random() * colorTypes.length)];
+        const anim = animTypes[Math.floor(Math.random() * animTypes.length)];
+        
+        let size = 2;
+        const roll = Math.random();
+        if (roll > 0.9) size = 6;
+        else if (roll > 0.75) size = 4.5;
+        else if (roll > 0.5) size = 3;
+        
+        let baseDuration = 8;
+        if (anim === 'mid') baseDuration = 5;
+        if (anim === 'fast') baseDuration = 2.5;
+        
+        const duration = (baseDuration * speedFactor * (0.8 + Math.random() * 0.4)).toFixed(1);
+        const delay = (Math.random() * 8).toFixed(1);
+        
+        star.className = `star star-${color} twinkle-${anim}`;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        star.style.animationDuration = `${duration}s`;
+        star.style.animationDelay = `${delay}s`;
+        
+        starsLayer.appendChild(star);
+      }
+    }
+
+    function updateNebulaGlow() {
+      const opacity = slideGlow.value / 100;
+      nebulaBlobs.style.opacity = opacity;
+    }
+
+    function applyTheme(themeName) {
+      activeTheme = themeName;
+      const theme = themes[themeName];
+      const root = document.documentElement;
+      
+      root.style.setProperty('--bg-color', theme.bg);
+      root.style.setProperty('--nebula-color-1', theme.n1);
+      root.style.setProperty('--nebula-color-2', theme.n2);
+      root.style.setProperty('--nebula-color-3', theme.n3);
+      root.style.setProperty('--nebula-color-4', theme.n4);
+      root.style.setProperty('--accent', theme.accent);
+      root.style.setProperty('--accent-glow', theme.accentGlow);
+      
+      document.querySelectorAll('.theme-chip').forEach(chip => {
+        if (chip.getAttribute('data-theme') === themeName) {
+          chip.classList.add('active');
+        } else {
+          chip.classList.remove('active');
+        }
+      });
+    }
+
+    // STUDIO EVENT LISTENERS
+    slideDensity.addEventListener('input', () => {
+      valDensity.textContent = slideDensity.value;
+      generateStars();
+    });
+
+    slideSpeed.addEventListener('input', () => {
+      const val = parseInt(slideSpeed.value);
+      valSpeed.textContent = speeds[val].text;
+      generateStars();
+    });
+
+    slideGlow.addEventListener('input', () => {
+      valGlow.textContent = `${slideGlow.value}%`;
+      updateNebulaGlow();
+    });
+
+    document.querySelectorAll('.theme-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        applyTheme(chip.getAttribute('data-theme'));
+      });
+    });
+
+    // Hide/Show Studio Config Panel
+    if (btnToggleUI) {
+      btnToggleUI.addEventListener('click', () => {
+        isStudioHidden = !isStudioHidden;
+        if (isStudioHidden) {
+          controlPanel.classList.add('hidden');
+          btnToggleUI.classList.remove('active');
+        } else {
+          controlPanel.classList.remove('hidden');
+          btnToggleUI.classList.add('active');
+        }
+      });
+    }
+
+    // 5. USER FILTER ACTIONS
+    searchBar.addEventListener('input', () => {
+      currentPage = 1;
+      filterAndRenderEvents();
+    });
+
+    selectClub.addEventListener('change', () => {
+      currentPage = 1;
+      filterAndRenderEvents();
+    });
+
+    selectTag.addEventListener('change', () => {
+      currentPage = 1;
+      filterAndRenderEvents();
+    });
+
+    selectSort.addEventListener('change', () => {
+      currentPage = 1;
+      filterAndRenderEvents();
+    });
+
+    btnToggleCancelled.addEventListener('click', () => {
+      showCancelled = !showCancelled;
+      if (showCancelled) {
+        btnToggleCancelled.classList.add('active');
+      } else {
+        btnToggleCancelled.classList.remove('active');
+      }
+      currentPage = 1;
+      filterAndRenderEvents();
+    });
+
+    btnClearFilters.addEventListener('click', () => {
+      searchBar.value = '';
+      selectClub.value = '';
+      selectTag.value = '';
+      selectSort.value = 'newest';
+      showCancelled = false;
+      btnToggleCancelled.classList.remove('active');
+      currentPage = 1;
+      filterAndRenderEvents();
+    });
+
+    // KEYBOARD SHORTCUTS
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchBar) {
+        e.preventDefault();
+        searchBar.focus();
+      }
+      if (e.key === 'Escape') {
+        closeModal();
+        closeHelpModal();
+      }
+    });
+
+    // CTA NAVIGATION
+    btnExploreCTA.addEventListener('click', () => {
+      scrollToFeedStart();
+    });
+
+    // NAVBAR NAVIGATION
+    navLinkHome.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchToHomeView();
+    });
+
+    navLinkBookmarks.addEventListener('click', (e) => {
+      e.preventDefault();
+      viewMode = 'bookmarks';
+      navLinkBookmarks.classList.add('active');
+      navLinkHome.classList.remove('active');
+      currentPage = 1;
+      filterAndRenderEvents();
+      scrollToFeedStart();
+    });
+
+    if (btnStudioCTA) {
+      btnStudioCTA.addEventListener('click', () => {
+        isStudioHidden = false;
+        controlPanel.classList.remove('hidden');
+        if (btnToggleUI) btnToggleUI.classList.add('active');
+        controlPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function triggerComet() {
+      const comet = document.getElementById('greenComet');
+      if (!comet) return;
+
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+
+      // Select random starting edge: 0 = Left, 1 = Right, 2 = Top, 3 = Bottom
+      const startEdge = Math.floor(Math.random() * 4);
+      let x1, y1, x2, y2;
+
+      switch (startEdge) {
+        case 0: // Left
+          x1 = -200;
+          y1 = Math.random() * H;
+          x2 = W + 200;
+          y2 = Math.random() * (H * 0.8) + (H * 0.1);
+          break;
+        case 1: // Right
+          x1 = W + 200;
+          y1 = Math.random() * H;
+          x2 = -200;
+          y2 = Math.random() * (H * 0.8) + (H * 0.1);
+          break;
+        case 2: // Top
+          x1 = Math.random() * W;
+          y1 = -200;
+          x2 = Math.random() * (W * 0.8) + (W * 0.1);
+          y2 = H + 200;
+          break;
+        case 3: // Bottom
+        default:
+          x1 = Math.random() * W;
+          y1 = H + 200;
+          x2 = Math.random() * (W * 0.8) + (W * 0.1);
+          y2 = -200;
+          break;
+      }
+
+      // Calculate angle of movement to rotate tail correctly
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+      // Reset style and properties
+      comet.style.opacity = '0';
+      comet.style.transform = `translate3d(${x1}px, ${y1}px, 0) rotate(${angle}deg)`;
+
+      // Flight duration: random between 1200ms and 2200ms
+      const duration = Math.random() * 1000 + 1200;
+
+      // Use Web Animations API for smooth, performant animation
+      requestAnimationFrame(() => {
+        comet.style.opacity = '1';
+        const anim = comet.animate([
+          { transform: `translate3d(${x1}px, ${y1}px, 0) rotate(${angle}deg)` },
+          { transform: `translate3d(${x2}px, ${y2}px, 0) rotate(${angle}deg)` }
+        ], {
+          duration: duration,
+          easing: 'linear'
+        });
+
+        anim.onfinish = () => {
+          comet.style.opacity = '0';
+          // Wait 4-6 seconds before triggering next comet
+          const nextDelay = Math.random() * 2000 + 4000;
+          setTimeout(triggerComet, nextDelay);
+        };
+      });
+    }
+
+    function updateBookmarksBadge() {
+      const bookmarks = JSON.parse(localStorage.getItem('ieee_bookmarks') || '[]');
+      const badge = document.getElementById('navBadge');
+      if (!badge) return;
+      if (bookmarks.length > 0) {
+        badge.textContent = bookmarks.length;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // INITIALIZATION
+    window.addEventListener('load', () => {
+      generateStars();
+      updateNebulaGlow();
+      loadEventsFeed();
+      // Keep control panel hidden initially so the page is clean, but toggle-able
+      controlPanel.classList.add('hidden');
+      updateBookmarksBadge();
+      
+      // Start green comet loop
+      setTimeout(triggerComet, Math.random() * 2000 + 2000);
+    });
+  </script>
+</body>
+</html>
