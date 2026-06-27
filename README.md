@@ -1,98 +1,91 @@
 # IEEE RVCE Events
 
-A React SPA for browsing, filtering, and bookmarking 12,000+ campus events.  
-Built for the IEEE Student Branch RVCE — Web Development Hiring Challenge 2026.
+A premium, highly interactive React Single Page Application (SPA) for browsing, filtering, and bookmarking 12,000+ campus events at RVCE.
 
 ---
 
-## Getting started
+## 🚀 How to Run the Project Locally
 
-### Prerequisites
-- Node.js 18+
-- npm
+### 1. Prerequisites
+- **Node.js**: Version 18 or higher.
+- **npm**: Installed with Node.js.
 
-### Install
-
+### 2. Installation
+Clone the repository and install the dependencies:
 ```bash
 npm install
 ```
 
-### Configure data source
-
-Copy the example env file:
+### 3. Configure the Data Source
+Copy the example environment file:
 ```bash
 cp .env.example .env
 ```
-
-The app reads from `VITE_DATA_SOURCE`. Two modes are supported:
-
-| Mode | .env value | Behaviour |
-|------|-----------|-----------|
-| File path | `VITE_DATA_SOURCE=./events.json` | Place `events.json` in `/public`, served statically |
-| URL | `VITE_DATA_SOURCE=https://pub-d6db99c9b68842a5b6f527e86583f256.r2.dev/events.json` | Fetched at runtime |
-
-For local development — download `events.json` and place it in `/public/`:
-```bash
-curl -o public/events.json https://pub-d6db99c9b68842a5b6f527e86583f256.r2.dev/events.json
-```
-
-Then run:
-```bash
-npm run dev
-```
-
-For production / final testing, set the URL in `.env`:
+The app reads the event data from the `VITE_DATA_SOURCE` environment variable. By default, it is configured to fetch data at runtime:
 ```
 VITE_DATA_SOURCE=https://pub-d6db99c9b68842a5b6f527e86583f256.r2.dev/events.json
 ```
 
----
-
-## Pages
-
-| Page | Route | Description |
-|------|-------|-------------|
-| Event Feed | `/` | All events with search, filter, sort, pagination |
-| Event Detail | `/event/:id` | Full view of a single event |
-| Bookmarks | `/bookmarks` | Saved events, persisted in localStorage |
-
----
-
-## Additional features built
-
-- **Dirty data handling** — All inconsistencies in the dataset (mixed timestamp formats, 3 coordinate shapes, em-dash emails, tag case inconsistencies, overfilled registrations) are normalized in `src/utils/normalizeEvent.js` — a single, well-commented module that every event passes through before touching any UI component.
-- **Live capacity bar** — Colour-coded fill bar (green/yellow/red) with over-capacity detection.
-- **Tag normalization** — "FREE FOOD", "FreeFood", "freefood" all become "Free Food" via camelCase splitting + Title Case conversion.
-- **Sort options** — Newest, soonest date, latest date, filling up fastest.
-- **Club filter** — Filter by any host club.
-- **Show/hide cancelled** — Cancelled events are hidden by default with a toggle to reveal them.
-- **Cancelled warning on Bookmarks** — If you've bookmarked a cancelled event, a banner alerts you.
-- **Maps integration** — If coordinates exist (any format), an "Open in Maps" link is generated.
-- **Social links** — Instagram/LinkedIn links rendered on detail page when present.
-- **Pagination** — 24 events per page to keep render performance stable on 12k events.
-- **Keyboard navigation** — Cards are focusable and openable via Enter key.
-
----
-
-## Data handling decisions
-
-The dataset had several deliberate inconsistencies. All handled in `src/utils/normalizeEvent.js`:
-
+If you prefer to load data locally, download the dataset and place it in the `public/` directory:
+```bash
+curl -o public/events.json https://pub-d6db99c9b68842a5b6f527e86583f256.r2.dev/events.json
 ```
-start_time / end_time  →  Unix ms OR ISO string OR null  →  parsed to Date | null
-map_coordinates        →  {latitude,longitude} OR {lat,lng} OR [lat,lng] OR null  →  {lat,lng} | null
-contact_email          →  valid email OR "—" OR missing  →  string | null
-tags                   →  mixed case  →  Title Case, deduplicated
-current_registrations  →  can exceed max_capacity  →  flagged, shown in UI
-organizer_socials      →  null OR object with null values  →  extracted safely
-is_cancelled: true     →  still present in feed  →  filtered by default, badge shown
+And set `.env` to:
+```
+VITE_DATA_SOURCE=./events.json
 ```
 
+### 4. Run the Development Server
+Start Vite's development server:
+```bash
+npm run dev
+```
+Open **`http://localhost:5173/`** in your browser.
+
+*To view the app on your mobile phone on the same network, run `npm run dev -- --host`.*
+
 ---
 
-## Tech stack
+## 🌟 Features & Enhancements Built
 
-- React 18 + Vite
-- React Router v6
-- Space Grotesk + JetBrains Mono (Google Fonts)
-- No component library — all CSS custom properties
+### 1. Rich Visual Aesthetics & Background Integration
+- **Dual Background System**: Combined a particle network layer (`ParticleBackground`) with a deep cosmic galaxy layer (`GalaxyBackground`) rendered in 3D-like parallax space with moving nebulae, twinkling stars, and green comets. The particle canvas is styled with transparency to let the violet/blue nebulae show through.
+- **Micro-animations**: Subtle drift animations, card hover glows, and skeleton loaders enrich the user experience.
+
+### 2. Robust Data Normalization (`normalizeEvent.js`)
+Normalizes dirty, inconsistent fields in the 12,000+ event dataset at runtime before passing to UI layers:
+- **Mixed Timestamps**: Parsed into standard date/time structures.
+- **Coordinates Parsing**: Supports three shapes (`{latitude,longitude}`, `{lat,lng}`, and `[lat,lng]`) to generate maps integration.
+- **Tag Title Casing**: Standardizes variations like `"FREE FOOD"`, `"FreeFood"`, and `"freefood"` into `"Free Food"`.
+- **Safe Socials**: Secure extraction of organizer social networks.
+- **Registration Capacity**: Captures capacity states, capping percentages cleanly and highlighting over-filled events.
+
+### 3. Advanced Filtering & Sorting
+- **Smart stats counters**: Accurately counts active events and parses cancelled events (supporting string/number representation of `is_cancelled`).
+- **Show Cancelled Toggle**: Features a custom checkmark and glowing red active indicator.
+- **Sorting Options**: Sort by newest, soonest start, latest start, or filling up fastest.
+- **Search bar with hotkey**: Pressing `/` instantly focuses the search input.
+
+### 4. Interactive "Secure Seat" Button
+On the Event Detail page:
+- If a valid `contact_email` exists, clicking **Secure Seat** automatically triggers a `mailto` link.
+- If no contact email is present in the dataset, clicking it displays a custom animated tooltip stating: *"Registration details will be announced soon."*
+- If the event is cancelled, the button is disabled and displays *"Cancelled"*.
+
+### 5. Mobile Responsiveness & Scroll UX
+- **Mobile Stacking**: Designed a layout query below `480px` to stack search and filter header controls.
+- **Smooth Navigation Anchors**: Clicking **Explore events** on the landing hero scrolls past stats cards directly into the search/filter controls.
+- **Scroll Restoration**: Automatically scrolls to the top of the details page on navigation.
+
+### 6. Empty State Handler
+- Returns a descriptive search empty state message: *"No events found for your search. Try different keywords or clear filters."*
+- Includes a **Clear Filters** button to reset state immediately.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework**: React 18 + Vite
+- **Routing**: React Router v6
+- **Styling**: Pure CSS Variables & Custom Animations (no third-party component libraries)
+- **Fonts**: Space Grotesk & JetBrains Mono (Google Fonts)
